@@ -1,0 +1,21 @@
+import { BarChart3, BellRing, BriefcaseBusiness, ChevronLeft, ChevronRight, Headphones, LogOut, Menu, Settings, Users, UsersRound, WalletCards, X, Landmark, Share2 } from 'lucide-react'
+import { useState } from 'react'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Logo } from '../components/Logo'
+import { Avatar } from '../components/ui/Avatar'
+import { useAuth } from '../contexts/AuthContext'
+import { classNames } from '../utils/format'
+
+const nav = [
+  ['/admin', 'Dashboard', BarChart3, true], ['/admin/campaigns', 'Campaigns', BriefcaseBusiness], ['/admin/leads', 'Leads', UsersRound], ['/admin/users', 'Users', Users], ['/admin/referrals', 'Referrals', Share2], ['/admin/wallet', 'Wallet', WalletCards], ['/admin/withdrawals', 'Withdrawals', Landmark], ['/admin/notifications', 'Notifications', BellRing], ['/admin/support', 'Support', Headphones], ['/admin/settings', 'Settings', Settings]
+]
+
+export default function AdminLayout() {
+  const { profile, admin, signOut } = useAuth()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+  const navigate = useNavigate()
+  const logout = async () => { await signOut(); navigate('/login') }
+  const sidebar = <><div className={classNames('flex h-16 items-center border-b border-white/[0.07] px-4', collapsed ? 'justify-center' : 'justify-between')}><Logo compact={collapsed} to="/admin"/>{!collapsed && <button onClick={() => setMobileOpen(false)} className="p-2 text-slate-500 lg:hidden"><X className="h-5 w-5"/></button>}</div><nav className="flex-1 space-y-1 overflow-y-auto p-3" aria-label="Admin navigation">{nav.map(([to, label, Icon, end]) => <NavLink key={to} to={to} end={end} onClick={() => setMobileOpen(false)} title={collapsed ? label : undefined} className={({ isActive }) => classNames('flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition', collapsed ? 'justify-center' : 'gap-3', isActive ? 'bg-gold-500/10 text-gold-400' : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100')}><Icon className="h-[18px] w-[18px] shrink-0"/>{!collapsed && label}</NavLink>)}</nav><div className="border-t border-white/[0.07] p-3"><button onClick={logout} className={classNames('flex w-full items-center rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-400 hover:bg-red-500/10 hover:text-red-300', collapsed ? 'justify-center' : 'gap-3')}><LogOut className="h-[18px] w-[18px]"/>{!collapsed && 'Sign out'}</button></div></>
+  return <div className="min-h-screen bg-ink-950"><aside className={classNames('fixed inset-y-0 left-0 z-50 flex border-r border-white/[0.07] bg-ink-900 transition-[width,transform] duration-200', collapsed ? 'w-[76px]' : 'w-64', mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0')}>{<div className="flex w-full flex-col">{sidebar}</div>}</aside>{mobileOpen && <button aria-label="Close menu" className="fixed inset-0 z-40 bg-black/65 lg:hidden" onClick={() => setMobileOpen(false)}/>}<div className={classNames('transition-[margin] duration-200', collapsed ? 'lg:ml-[76px]' : 'lg:ml-64')}><header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/[0.07] bg-ink-950/90 px-4 backdrop-blur-xl sm:px-6"><div className="flex items-center gap-3"><button onClick={() => setMobileOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-400 lg:hidden"><Menu className="h-5 w-5"/></button><button onClick={() => setCollapsed((value) => !value)} className="hidden h-9 w-9 place-items-center rounded-xl border border-white/10 text-slate-500 hover:text-slate-200 lg:grid" aria-label="Toggle sidebar">{collapsed ? <ChevronRight className="h-4 w-4"/> : <ChevronLeft className="h-4 w-4"/>}</button><div><p className="text-xs font-bold uppercase tracking-[.16em] text-gold-500">Admin console</p><p className="hidden text-xs text-slate-500 sm:block">Operations & compliance</p></div></div><div className="flex items-center gap-3"><div className="hidden text-right sm:block"><p className="text-xs font-bold text-slate-200">{profile?.full_name}</p><p className="text-[10px] capitalize text-slate-500">{admin?.role?.replace('_', ' ')}</p></div><Avatar name={profile?.full_name}/></div></header><main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8"><Outlet/></main></div></div>
+}

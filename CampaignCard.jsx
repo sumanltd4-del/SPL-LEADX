@@ -1,0 +1,10 @@
+import { ArrowUpRight, BadgeIndianRupee, Sparkles } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
+import { Card } from '../ui/Card'
+import { StatusBadge } from '../ui/StatusBadge'
+import { formatMoney } from '../../utils/format'
+
+export function CampaignCard({ campaign, index = 0 }) {
+  return <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * .04, .24) }} whileTap={{ scale: .985 }}><Link to={`/app/offers/${campaign.id}`}><Card interactive className="group h-full overflow-hidden p-4"><div className="flex items-start gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/10 bg-white/[0.04]">{campaign.logo_url ? <img src={campaign.logo_url} alt="" className="h-full w-full object-cover"/> : <BadgeIndianRupee className="h-6 w-6 text-gold-500"/>}</span><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-500">{campaign.brand}</p><h3 className="mt-0.5 line-clamp-2 font-bold leading-5 text-slate-100">{campaign.title}</h3></div><ArrowUpRight className="h-4 w-4 shrink-0 text-slate-600 transition group-hover:text-gold-400"/></div></div></div><p className="mt-4 line-clamp-2 min-h-10 text-sm leading-5 text-slate-400">{campaign.short_description}</p><div className="mt-4 flex items-end justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Reward up to</p><p className="mt-1 text-lg font-extrabold text-gold-400">{formatMoney(campaign.reward_amount, { maximumFractionDigits: 0 })}</p></div><div className="flex flex-wrap justify-end gap-1.5">{campaign.is_featured && <span className="chip border-gold-500/20 bg-gold-500/[0.07] px-2 py-1 text-gold-400"><Sparkles className="h-3 w-3"/> Featured</span>}{campaign.is_new && <span className="chip border-blue-500/20 bg-blue-500/[0.07] px-2 py-1 text-blue-300">New</span>}<StatusBadge status="live" label={campaign.category}/></div></div></Card></Link></motion.div>
+}

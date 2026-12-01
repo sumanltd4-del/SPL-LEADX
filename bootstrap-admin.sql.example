@@ -1,0 +1,12 @@
+-- Run manually in the Supabase SQL editor only after this person has registered.
+-- Replace the UUID with an actual auth.users ID. Never auto-promote by email/domain.
+-- Keep the first super-admin assignment under your own change-management controls.
+
+begin;
+insert into public.admin_members(user_id, role, active, created_by)
+values ('00000000-0000-0000-0000-000000000000', 'super_admin', true, null)
+on conflict (user_id) do update set role=excluded.role, active=true;
+
+insert into public.audit_logs(actor_id,action,entity_type,entity_id,metadata)
+values(null,'admin.bootstrap','admin_member','00000000-0000-0000-0000-000000000000',jsonb_build_object('method','manual SQL editor bootstrap'));
+commit;

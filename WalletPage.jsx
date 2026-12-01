@@ -1,0 +1,20 @@
+import { ArrowDownLeft, ArrowUpRight, BadgeIndianRupee, Gift, History, Landmark, WalletCards } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Button } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { EmptyState, ErrorState, PageSkeleton } from '../../components/ui/StateViews'
+import { StatusBadge } from '../../components/ui/StatusBadge'
+import { useAuth } from '../../contexts/AuthContext'
+import { useAsync } from '../../hooks/useAsync'
+import { getWallet } from '../../services/api'
+import { compactId, formatDateTime, formatMoney, titleCase } from '../../utils/format'
+
+const icons={reward_credit:Gift,referral_reward:Gift,withdrawal_reserve:ArrowUpRight,withdrawal_reversal:ArrowDownLeft,adjustment:BadgeIndianRupee}
+export default function WalletPage(){
+ const {user}=useAuth();const {data,loading,error,refresh}=useAsync(()=>getWallet(user.id),[user.id])
+ if(loading&&!data)return <div className="page-wrap"><PageSkeleton/></div>
+ if(error&&!data)return <div className="page-wrap"><ErrorState error={error} onRetry={()=>refresh().catch(()=>{})}/></div>
+ const summary=data?.summary||{};const transactions=data?.transactions||[]
+ return <div className="page-wrap max-w-5xl"><PageHeader title="Wallet" subtitle="Every balance change is backed by an immutable, authorized ledger entry." action={<Link to="/app/withdraw"><Button size="sm"><Landmark className="h-4 w-4"/> Withdraw</Button></Link>}/><section className="relative overflow-hidden rounded-3xl border border-gold-500/20 bg-gradient-to-br from-ink-800 to-ink-900 p-6 shadow-gold sm:p-8"><div className="absolute right-0 top-0 h-56 w-56 rounded-full bg-gold-500/[0.07] blur-3xl"/><div className="relative"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.15em] text-gold-400"><WalletCards className="h-4 w-4"/> Available balance</p><p className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">{formatMoney(summary.available_balance)}</p><p className="mt-2 text-xs text-slate-500">Posted credits minus reserved withdrawals</p><div className="mt-7 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-5"><div><p className="text-xs text-slate-500">Pending rewards</p><p className="mt-1 text-lg font-bold text-amber-300">{formatMoney(summary.pending_balance)}</p></div><div><p className="text-xs text-slate-500">Total rewards</p><p className="mt-1 text-lg font-bold text-emerald-300">{formatMoney(summary.total_earned)}</p></div></div></div></section><section className="mt-6"><div className="mb-4 flex items-center justify-between"><h2 className="flex items-center gap-2 text-lg font-bold"><History className="h-5 w-5 text-gold-400"/> Transaction history</h2><span className="text-xs text-slate-600">Latest 100</span></div>{transactions.length?<Card className="divide-y divide-white/[0.07] overflow-hidden">{transactions.map((transaction)=>{const Icon=icons[transaction.transaction_type]||BadgeIndianRupee;const positive=Number(transaction.amount)>=0;return <div key={transaction.id} className="flex items-center gap-3 p-4 sm:px-5"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${positive?'bg-emerald-500/10 text-emerald-400':'bg-red-500/10 text-red-400'}`}><Icon className="h-5 w-5"/></span><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-slate-200">{transaction.title||titleCase(transaction.transaction_type)}</p><p className="mt-1 text-[11px] text-slate-500">{formatDateTime(transaction.created_at)} · Ref {compactId(transaction.id)}</p></div><div className="text-right"><p className={`font-extrabold ${positive?'text-emerald-400':'text-red-400'}`}>{positive?'+':''}{formatMoney(transaction.amount)}</p><StatusBadge className="mt-1" status={transaction.status} dot={false}/></div></div>})}</Card>:<EmptyState title="No wallet transactions" description="Approved lead rewards, approved referral rewards, withdrawals, and authorized adjustments will appear here. No placeholder transactions are created."/>}</section></div>
+}
