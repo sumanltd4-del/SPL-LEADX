@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -35,6 +36,7 @@ export default defineConfig({
       devOptions: { enabled: false }
     })
   ],
+
   build: {
     rollupOptions: {
       output: {
@@ -48,16 +50,19 @@ export default defineConfig({
       }
     }
   },
+
   test: {
     environment: 'jsdom',
     setupFiles: './tests/setup.js',
     globals: true,
     css: true
   },
+
   server: {
     host: '0.0.0.0',
     allowedHosts: true
   },
+
   preview: {
     host: '0.0.0.0',
     allowedHosts: true
