@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: []
+      includeAssets: [],
       manifest: {
         name: 'SPL LEADX',
         short_name: 'SPL LEADX',
